@@ -1,0 +1,55 @@
+/* Emberfall Isle — HUD and overlays, same warm palette as the world. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #1c2417; overflow: hidden; }
+body { font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; color: #f7f3ec; display: flex; align-items: center; justify-content: center; }
+/* The stage is the 16:9 canvas box itself, so the HUD and overlays always
+   sit on the game image at any viewport size. */
+#stage { position: relative; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; max-height: 100vh; }
+#game { display: block; width: 100%; height: 100%; background: #2d4a2b; cursor: crosshair; border-radius: 6px; }
+.hidden { display: none !important; }
+
+#hud { position: absolute; inset: 0; pointer-events: none; font-size: 15px; }
+#vitals { position: absolute; top: 14px; left: 16px; width: 300px; }
+#dayline { display: flex; gap: 10px; font-weight: 700; font-size: 16px; text-shadow: 0 2px 4px rgba(0,0,0,.6); margin-bottom: 8px; }
+.bar { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+.barlabel { width: 100px; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,.6); white-space: nowrap; }
+.track { flex: 1; height: 16px; background: rgba(0,0,0,.45); border: 2px solid rgba(255,255,255,.75); border-radius: 999px; overflow: hidden; }
+.fill { height: 100%; border-radius: 999px; transition: width .25s; }
+.fill.hp { background: linear-gradient(90deg, #e2574c, #ff8a7a); width: 100%; }
+.fill.hunger { background: linear-gradient(90deg, #e8a33d, #ffd27a); width: 100%; }
+.barnum { width: 30px; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,.6); }
+
+#objective { position: absolute; top: 14px; right: 16px; background: rgba(20,28,16,.72); border: 2px solid rgba(247,243,236,.6); border-radius: 10px; padding: 8px 14px; font-weight: 700; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+#controls-hint { position: absolute; top: 60px; right: 16px; font-size: 12px; opacity: .8; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+
+#hotbar { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
+.slot { width: 74px; background: rgba(20,28,16,.78); border: 2px solid rgba(247,243,236,.55); border-radius: 10px; padding: 6px 4px 5px; text-align: center; }
+.slot .ic { font-size: 22px; line-height: 1; }
+.slot .nm { font-size: 11px; opacity: .85; }
+.slot .ct { font-size: 17px; font-weight: 800; }
+.slot.low .ct { color: #ff9d8a; }
+
+#craftpanel { position: absolute; right: 16px; bottom: 14px; width: 268px; background: rgba(247,243,236,.96); color: #4a3226; border: 3px solid #4a3226; border-radius: 12px; padding: 10px 12px; pointer-events: auto; }
+.crafttitle { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+.crafttitle .hint { font-size: 12px; font-weight: 400; opacity: .7; }
+.recipe { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 8px; margin-top: 4px; cursor: pointer; border: 2px solid transparent; }
+.recipe:hover { background: #efe6d4; }
+.recipe.cant { opacity: .45; cursor: default; }
+.recipe .ric { font-size: 22px; }
+.recipe .rname { font-weight: 800; font-size: 14px; }
+.recipe .rcost { font-size: 12px; opacity: .8; }
+.recipe .rkey { margin-left: auto; background: #4a3226; color: #f7f3ec; border-radius: 6px; padding: 2px 7px; font-size: 12px; font-weight: 800; }
+
+#toast { position: absolute; top: 84px; left: 50%; transform: translateX(-50%); background: rgba(20,28,16,.8); border: 2px solid rgba(247,243,236,.55); border-radius: 999px; padding: 7px 18px; font-weight: 700; opacity: 0; transition: opacity .3s; white-space: nowrap; }
+#placehint { position: absolute; bottom: 92px; left: 50%; transform: translateX(-50%); background: #d97757; color: #fff; border-radius: 999px; padding: 7px 16px; font-weight: 700; }
+
+.overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: radial-gradient(ellipse at center, rgba(28,36,23,.55) 0%, rgba(12,16,9,.88) 100%); padding: 20px; }
+.overlay h1 { font-size: 58px; letter-spacing: 2px; text-shadow: 0 4px 18px rgba(0,0,0,.8); margin-bottom: 10px; }
+.overlay .tagline { font-size: 19px; max-width: 640px; line-height: 1.5; opacity: .95; }
+.controls { margin: 22px 0; font-size: 16px; line-height: 2; background: rgba(0,0,0,.4); border-radius: 12px; padding: 12px 26px; text-align: left; }
+.controls b { color: #ffd27a; }
+.overlay button { font-family: inherit; font-size: 21px; font-weight: 800; color: #fff; background: #d97757; border: 3px solid #f7f3ec; border-radius: 999px; padding: 13px 34px; cursor: pointer; box-shadow: 0 6px 0 #8a4632; }
+.overlay button:hover { background: #e88a68; }
+.overlay button:active { transform: translateY(3px); box-shadow: 0 3px 0 #8a4632; }
+.overlay .foot { margin-top: 18px; font-size: 13px; opacity: .75; }
+#winstats, #endstats { min-width: 300px; }

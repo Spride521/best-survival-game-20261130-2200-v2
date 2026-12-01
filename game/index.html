@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberfall Isle — a survival game</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1280" height="720"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="vitals">
+      <div id="dayline"><span id="daylabel">Day 1</span><span id="clock">☀️ Morning</span><span id="weather">🌤️ Clear</span></div>
+      <div class="bar"><span class="barlabel">❤️ Health</span><div class="track"><div id="hpfill" class="fill hp"></div></div><span id="hpnum" class="barnum">100</span></div>
+      <div class="bar"><span class="barlabel">🍖 Hunger</span><div class="track"><div id="hungerfill" class="fill hunger"></div></div><span id="hungernum" class="barnum">100</span></div>
+    </div>
+    <div id="objective">🏕️ Survive 3 days on Emberfall Isle</div>
+    <div id="controls-hint">WASD move · Hold left click gather · E eat · F cook · C craft · P pause</div>
+    <div id="hotbar"></div>
+    <div id="craftpanel" class="hidden">
+      <div class="crafttitle">Crafting <span class="hint">[C] close</span></div>
+      <div id="recipes"></div>
+    </div>
+    <div id="toast"></div>
+    <div id="placehint" class="hidden">Click the ground to place it — right-click / Esc to cancel</div>
+  </div>
+
+  <!-- Title screen -->
+  <div id="title" class="overlay">
+    <h1>🔥 Emberfall Isle</h1>
+    <p class="tagline">Shipwrecked on a wild isle. Gather by day, build by dusk, survive the wolves by night.</p>
+    <div class="controls">
+      <div><b>WASD / Arrows</b> — move</div>
+      <div><b>Hold left click</b> — chop · mine · pick · attack</div>
+      <div><b>E</b> — eat a berry &nbsp; <b>F</b> — cook meat at a campfire</div>
+      <div><b>C</b> — crafting &nbsp; <b>1–4</b> — craft &nbsp; <b>P</b> — pause</div>
+    </div>
+    <button id="startbtn">▶ &nbsp;Begin the first day</button>
+    <p class="foot">An original game — art, sounds and names made for this isle. Survive 3 days to win.</p>
+  </div>
+
+  <!-- Victory screen -->
+  <div id="victory" class="overlay hidden">
+    <h1>🏆 You survived!</h1>
+    <p class="tagline">Three days on Emberfall Isle — dawn of Day 4, and you are still standing.</p>
+    <div id="winstats" class="controls"></div>
+    <button id="continuebtn">▶ &nbsp;Keep surviving</button>
+    <p class="foot">The isle goes on — wolves, hunger and cold are still out there.</p>
+  </div>
+
+  <!-- Game over -->
+  <div id="gameover" class="overlay hidden">
+    <h1 id="endtitle">💀 The isle claims you</h1>
+    <p id="endtext">You lasted 1 day.</p>
+    <div id="endstats" class="controls"></div>
+    <button id="againbtn">↻ &nbsp;Try again</button>
+  </div>
+</div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
