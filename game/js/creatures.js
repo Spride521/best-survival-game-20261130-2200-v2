@@ -56,16 +56,8 @@ export function updateWolves(state, dt) {
       w.x += ((tx - w.x) / dd) * w.speed * dt;
       w.y += ((ty - w.y) / dd) * w.speed * dt;
     }
-    // Bite when close — never while afraid of a fire.
-    const d = Math.hypot(p.x - w.x, p.y - w.y);
-    if (!scared && d < p.r + w.r + 6 && w.attackCd <= 0) {
-      w.attackCd = 0.9;
-      w.lunge = 0.25;
-      p.hurtT = 0.35;
-      damagePlayer(state, 8);
-      bites++;
-    }
-    // Walls block wolves: push them out of wall circles.
+    // Bite only after wall collision is resolved: a wolf pressed against
+    // a wall is pushed out first, so it can never bite through the wall.
     for (const s of state.world.structures) {
       if (s.kind !== 'wall') continue;
       const wd = Math.hypot(s.x - w.x, s.y - w.y);
@@ -74,6 +66,16 @@ export function updateWolves(state, dt) {
         w.x = s.x + Math.cos(a) * (34 + w.r);
         w.y = s.y + Math.sin(a) * (34 + w.r);
       }
+    }
+    // Bite when close — never while afraid of a fire. Distance is measured
+    // after the wall push-out above, so a wall between wolf and player holds.
+    const d = Math.hypot(p.x - w.x, p.y - w.y);
+    if (!scared && d < p.r + w.r + 6 && w.attackCd <= 0) {
+      w.attackCd = 0.9;
+      w.lunge = 0.25;
+      p.hurtT = 0.35;
+      damagePlayer(state, 8);
+      bites++;
     }
   }
   // Remove wolves that have walked clear off after dawn.

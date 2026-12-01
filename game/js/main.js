@@ -39,6 +39,7 @@ const state = {
   debugWolves: 0,
   debugCraft: false,
   toastT: null,
+  farToastAt: -10, // game-time of the last "move closer" hint
   camera: { x: 0, y: 0 },
   mouseWorld: { x: WORLD_PX / 2, y: WORLD_PX / 2 },
 };
@@ -102,6 +103,9 @@ function update(dt) {
       state.victoryShown = true;
       showVictory();
       sfx('win');
+      // Terminal transition: stop this frame here, so nothing else in the
+      // update (damage, wolves, gathering) can run after the victory.
+      return;
     } else {
       toast(`🌅 Day ${world.day} — you survived the night!`);
       sfx('dawn');
@@ -120,6 +124,7 @@ function update(dt) {
   }
 
   updatePlayer(player, state.input.keys, dt, state);
+  if (state.over) { showGameOver(); return; }
   updateDeer(state, dt);
 
   // Wolves hunt only at night, and only while the game is going.
@@ -135,6 +140,7 @@ function update(dt) {
     }
   }
   const bites = updateWolves(state, dt);
+  if (state.over) { showGameOver(); return; }
   if (bites > 0) {
     sfx('hurt');
     toast('🐺 A wolf bit you! (-8 health)');
@@ -166,8 +172,14 @@ function handleGather(dt) {
     return;
   }
   const target = nearestResource(state.world, wx, wy, 60);
-  if (!target || Math.hypot(target.x - p.x, target.y - p.y) > 120) { p.gatherT = 0; p.gatherTarget = null; return; }
-  if (target.kind === 'bush' && target.hp <= 0) { p.gatherT = 0; p.gatherTarget = null; return; }
+  if (!target) { p.gatherT = 0; p.gatherTarget = null; return; }
+  if (Math.hypot(target.x - p.x, target.y - p.y) > 120) {
+    p.gatherT = 0; p.gatherTarget = null;
+    // A target is there, just out of reach: say so, at most once every
+    // couple of seconds, instead of failing silently.
+    if (now - state.farToastAt > 2) { state.farToastAt = now; toast('🚶 走近一点再采集'); }
+    return;
+  }
   if (p.gatherTarget !== target) { p.gatherTarget = target; p.gatherT = 0; }
   p.gatherT += dt / gatherTime(target.kind);
   if (Math.random() < dt * 6) sfx('chop');
@@ -298,6 +310,9 @@ function buildRecipes() {
     const cost = Object.entries(r.cost).map(([k, v]) => `${v} ${k}`).join(' + ');
     el.innerHTML = `<span class="ric">${r.icon}</span><span><span class="rname">${r.name}</span><br><span class="rcost">${cost} — ${r.blurb}</span></span><span class="rkey">${i + 1}</span>`;
     el.addEventListener('click', () => {
+      // Crafting must not mutate the game while paused or after a terminal
+      // screen — the same guard onKey() applies to keyboard crafting.
+      if (state.paused || state.over || state.victoryShown) return;
       ensureAudio();
       const msg = craft(state, r.id);
       if (msg) toast(msg);
@@ -318,7 +333,13 @@ function updateHud() {
   $('hungernum').textContent = Math.ceil(hunger);
   const ph = phaseAt(world.time);
   $('daylabel').textContent = `Day ${world.day}`;
-  $('clock').textContent = `${ph.icon} ${ph.name}`;
+  let clockText = `${ph.icon} ${ph.name}`;
+  if (!state.isNightNow && world.time < 0.55) {
+    // Countdown to nightfall, so the player can plan the first campfire.
+    const secs = Math.max(0, Math.ceil((0.55 - world.time) * world.dayLength));
+    clockText += ` · Night in ~${secs}s`;
+  }
+  $('clock').textContent = clockText;
   $('weather').textContent = world.rain.raining ? '🌧️ Rain' : '🌤️ Clear';
   for (const item of ITEMS) {
     const el = $(`slot-${item.key}`);

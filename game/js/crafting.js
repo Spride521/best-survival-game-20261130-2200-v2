@@ -22,6 +22,8 @@ export const ITEMS = [
   { key: 'cooked', name: 'Cooked', icon: '🍗' },
 ];
 
+import { tileAt } from './world.js';
+
 export const PLACE_RANGE = 120;
 
 export function canCraft(state, recipe) {
@@ -55,13 +57,9 @@ export function craft(state, id) {
   return `${recipe.icon} Made a ${recipe.name}!`;
 }
 
-// Validate the exact previewed position. On failure the message explains
-// why, placement mode stays on, and nothing is spent. On success the cost
-// is deducted, the structure lands exactly where the ghost showed it, and
-// placement mode ends.
-export function placeStructure(state, x, y) {
-  const recipe = RECIPES.find((r) => r.id === state.placing);
-  if (!recipe) return null;
+// One shared validity rule for placement and its ghost preview.
+// Returns null when the spot is fine, or a reason string when it is not.
+export function placementProblem(state, x, y) {
   const p = state.player;
   if (Math.hypot(x - p.x, y - p.y) > PLACE_RANGE) {
     return 'Too far — place within 120 pixels of yourself.';
@@ -69,6 +67,27 @@ export function placeStructure(state, x, y) {
   if (x < 60 || y < 60 || x > state.worldPx - 60 || y > state.worldPx - 60) {
     return 'Outside the island — place somewhere on land.';
   }
+  if (tileAt(state.world.tiles, x, y) === 3) {
+    return 'Too wet — build on dry land, not in the pond.';
+  }
+  if (state.world.resources.some((r) => Math.hypot(r.x - x, r.y - y) < 34)) {
+    return 'Something is already growing there.';
+  }
+  if (state.world.structures.some((s) => Math.hypot(s.x - x, s.y - y) < 40)) {
+    return 'Too close to another structure.';
+  }
+  return null;
+}
+
+// Validate the exact previewed position. On failure the message explains
+// why, placement mode stays on, and nothing is spent. On success the cost
+// is deducted, the structure lands exactly where the ghost showed it, and
+// placement mode ends.
+export function placeStructure(state, x, y) {
+  const recipe = RECIPES.find((r) => r.id === state.placing);
+  if (!recipe) return null;
+  const problem = placementProblem(state, x, y);
+  if (problem) return problem;
   if (!canCraft(state, recipe)) { return 'Not enough materials.'; }
   payCost(state, recipe);
   state.stats.crafted += 1;

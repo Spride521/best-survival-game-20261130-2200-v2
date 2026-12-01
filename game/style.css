@@ -9,7 +9,7 @@ body { font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; color: #f
 .hidden { display: none !important; }
 
 #hud { position: absolute; inset: 0; pointer-events: none; font-size: 15px; }
-#vitals { position: absolute; top: 14px; left: 16px; width: 300px; }
+#vitals { position: absolute; top: 14px; left: 16px; width: 380px; }
 #dayline { display: flex; gap: 10px; font-weight: 700; font-size: 16px; text-shadow: 0 2px 4px rgba(0,0,0,.6); margin-bottom: 8px; }
 .bar { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
 .barlabel { width: 100px; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,.6); white-space: nowrap; }

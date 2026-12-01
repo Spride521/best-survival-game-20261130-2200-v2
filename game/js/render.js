@@ -8,7 +8,7 @@
 // has been scaled.
 
 import { TILE, WORLD_TILES, darknessAt, tileAt } from './world.js';
-import { PLACE_RANGE } from './crafting.js';
+import { placementProblem } from './crafting.js';
 
 const GROUND = ['#5a7d3c', '#648744', '#c2a878', '#4d7d99'];
 const GROUND_ALT = ['#527538', '#5c7f40', '#b39d6d', '#44708a'];
@@ -317,9 +317,9 @@ function drawPlacementGhost(ctx, state, camX, camY) {
   const wx = state.mouseWorld ? state.mouseWorld.x : state.input.mouse.x + camX;
   const wy = state.mouseWorld ? state.mouseWorld.y : state.input.mouse.y + camY;
   const sx = wx - camX, sy = wy - camY;
-  const p = state.player;
-  const valid = Math.hypot(wx - p.x, wy - p.y) <= PLACE_RANGE
-    && wx >= 60 && wy >= 60 && wx <= state.worldPx - 60 && wy <= state.worldPx - 60;
+  // The ghost uses the same placementProblem() as the click handler, so
+  // its green/red always agrees with what a click would do.
+  const valid = placementProblem(state, wx, wy) === null;
   ctx.strokeStyle = valid ? 'rgba(120,255,140,0.95)' : 'rgba(255,90,70,0.95)';
   ctx.fillStyle = valid ? 'rgba(120,255,140,0.25)' : 'rgba(255,90,70,0.25)';
   ctx.lineWidth = 2;

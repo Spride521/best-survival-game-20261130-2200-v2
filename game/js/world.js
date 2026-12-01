@@ -71,17 +71,29 @@ export function createWorld() {
     }
     return out;
   };
+  // Guaranteed near-spawn resources: a tree, a rock and a berry bush
+  // within ~150 px of the player, so the first minute has something to do
+  // after a few steps. Scattered resources are kept clear of these spots.
+  const cx = WORLD_PX / 2, cy = WORLD_PX / 2;
+  const near = [
+    { kind: 'tree', x: cx + 120, y: cy - 50, hp: 3, maxHp: 3, sway: rand() * Math.PI * 2, regrow: 0 },
+    { kind: 'rock', x: cx - 100, y: cy + 80, hp: 3, maxHp: 3, sway: rand() * Math.PI * 2, regrow: 0 },
+    { kind: 'bush', x: cx + 60, y: cy + 130, hp: 2, maxHp: 2, sway: rand() * Math.PI * 2, regrow: 0 },
+  ];
+  let resources = [
+    ...scatter('tree', 62, 90),
+    ...scatter('rock', 34, 110),
+    ...scatter('bush', 28, 110),
+    ...scatter('tuft', 52, 70),
+  ];
+  resources = resources.filter((r) => !near.some((n) => Math.hypot(r.x - n.x, r.y - n.y) < 60));
+  resources.push(...near);
   return {
     tiles,
-    resources: [
-      ...scatter('tree', 62, 90),
-      ...scatter('rock', 34, 110),
-      ...scatter('bush', 28, 110),
-      ...scatter('tuft', 52, 70),
-    ],
+    resources,
     structures: [], // {kind: 'campfire'|'wall', x, y, lit}
     rain: { raining: false, until: 0, nextAt: 55 + rand() * 40, drops: [] },
-    time: 0.10, // start mid-morning
+    time: 0.30, // start in the afternoon — night comes in about a minute
     day: 1,
     dayLength: 240,
   };
@@ -133,6 +145,8 @@ export function updateWorld(world, dt, now) {
 export function nearestResource(world, x, y, maxDist) {
   let best = null, bestD = maxDist;
   for (const r of world.resources) {
+    // A picked-clean bush is empty until it regrows — never a target.
+    if (r.kind === 'bush' && r.hp <= 0) continue;
     const d = Math.hypot(r.x - x, r.y - y);
     if (d < bestD) { best = r; bestD = d; }
   }

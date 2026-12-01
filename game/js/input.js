@@ -22,7 +22,15 @@ export function bindInput(input, canvas, onKey) {
     }
   });
   window.addEventListener('keyup', (e) => input.keys.delete(e.code));
-  window.addEventListener('blur', () => input.keys.clear());
+  // Losing the window must not leave a held button behind: clear the mouse
+  // state too, or gathering/attacking would resume on return.
+  window.addEventListener('blur', () => {
+    input.keys.clear();
+    input.mouse.down = false;
+    input.mouse.downButton = 0;
+    input.mouse.clicked = false;
+    input.mouse.clickedButton = 0;
+  });
 
   const track = (e) => {
     const r = canvas.getBoundingClientRect();
